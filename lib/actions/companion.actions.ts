@@ -4,6 +4,17 @@
 import {auth} from "@clerk/nextjs/server";
 import { createSupabaseClient } from "../supabase";
 
+type DBCompanion = {
+  id: string;
+  name: string;
+  subject: string; // or Subject if you validate
+  topic: string;
+  duration: number;
+  created_at: string;
+  author: string;
+  voice: string;
+  style: string;
+};
 export const createCompanion = async(formData : CreateCompanion)=>{
     const {userId: author} = await auth();
     const supabase = createSupabaseClient();
@@ -13,7 +24,10 @@ export const createCompanion = async(formData : CreateCompanion)=>{
     insert({...formData,author }).
     select();
 
-    if(error || !data) throw new Error(error?.message || "Failed to create a companion");
+    if(error || !data) {
+        console.log("build companion error",error);
+        console.log("build companion error message:", error?.message)
+        throw new Error(error?.message || "Failed to create a companion");}
 
     return data[0];
 
@@ -70,19 +84,49 @@ export const addToSessionHistory = async (companionId: string) => {
     return data;
 }
 
-export const getRecentSessions = async (limit = 10) => {
-    const supabase = createSupabaseClient();
-    const { data, error } = await supabase
-        .from('session_history')
-        .select(`companions:companion_id (*)`)
-        .order('created_at', { ascending: false })
-        .limit(limit)
+// export const getRecentSessions = async (limit = 10) => {
+//     const supabase = createSupabaseClient();
+//     const { data, error } = await supabase
+//         .from('session_history')
+//         .select(`companions:companion_id (*)`)
+//         .order('created_at', { ascending: false })
+//         .limit(limit)
 
-    if(error) throw new Error(error.message);
+//     if(error) throw new Error(error.message);
+// //@ts-ignore
+//     const unique = Array.from(
+//   new Map(data.map(({ companions }) => [(companions as any)?.id, (companions as any)])).values()
+// );
 
-    return data.map(({ companions }) => companions);
-}
+// return unique;
+// }
 
+export const getRecentSessions = async (limit = 10): Promise<DBCompanion[]> => {
+  const supabase = createSupabaseClient();
+
+  const { data, error } = await supabase
+    .from("session_history")
+    .select(`companions:companion_id (*)`)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+  if (!data) return [];
+
+  const unique = Array.from(
+    new Map(
+      data.map(({ companions }) => {
+        const comp = Array.isArray(companions)
+          ? companions[0]
+          : companions;
+
+        return [comp?.id, comp as DBCompanion];
+      })
+    ).values()
+  ).filter((comp): comp is DBCompanion => Boolean(comp));
+
+  return unique;
+};
 
 export const getUserSessions = async(userId:string,limit = 10) =>{
     const supabase = createSupabaseClient();

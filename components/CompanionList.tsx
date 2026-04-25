@@ -18,9 +18,10 @@ interface CompanionsListProps {
 }
 
 const CompanionsList = ({ title, companions, classNames }: CompanionsListProps) => {
+    console.log(companions)
     return (
         <article className={cn('companion-list', classNames)}>
-            <h2 className="font-bold text-3xl">{title}</h2>
+            <h2 className="font-bold text-2xl">{title}</h2>
 
             <Table>
                 <TableHeader>
@@ -44,7 +45,7 @@ const CompanionsList = ({ title, companions, classNames }: CompanionsListProps) 
                                                 height={35} />
                                         </div>
                                         <div className="flex flex-col gap-2">
-                                            <p className="font-bold text-2xl">
+                                            <p className="font-bold text-xl">
                                                 {name}
                                             </p>
                                             <p className="text-lg">
@@ -69,7 +70,7 @@ const CompanionsList = ({ title, companions, classNames }: CompanionsListProps) 
                             </TableCell>
                             <TableCell>
                                 <div className="flex items-center gap-2 w-full justify-end">
-                                    <p className="text-2xl">
+                                    <p className="text-xl">
                                         {duration} {' '}
                                         <span className="max-md:hidden">mins</span>
                                     </p>

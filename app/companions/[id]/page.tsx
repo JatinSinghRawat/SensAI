@@ -17,7 +17,7 @@ const CompanionSession = async ({ params }: CompanionSessionPageProps) => {
     const { name, subject, topic, duration } = companion;
 
     if(!user) redirect('/sign-in');
-    if(!name) redirect('/companions')
+    if(!name) redirect('/companions');
 
     return (
         <main className="w-full flex flex-col min-h-screen overflow-visible">
@@ -46,7 +46,7 @@ const CompanionSession = async ({ params }: CompanionSessionPageProps) => {
             <CompanionComponent
             {...companion}
             companionId={id}
-            userName={user.firstName!}
+            userName={user.username!}
             userImage={user.imageUrl!}
             />
         </main>

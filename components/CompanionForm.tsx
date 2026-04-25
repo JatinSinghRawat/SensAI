@@ -4,6 +4,7 @@ import { Button } from "./ui/button";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 
 import {
   Select,
@@ -36,6 +37,7 @@ const formSchema = z.object({
 })
 
 const CompanionForm = () => {
+    const [loading, setLoading] = useState(false);
     // 1. Define your form.
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -51,7 +53,10 @@ const CompanionForm = () => {
 
     // 2. Define a submit handler.
     const onSubmit = async (values: z.infer<typeof formSchema>) => {
+         setLoading(true);
+
         const companion = await createCompanion(values);
+        setLoading(false);
         if(companion){
             redirect(`/companions/${companion.id}`);
         }
@@ -195,7 +200,9 @@ const CompanionForm = () => {
                         </FormItem>
                     )}
                 />
-                <Button type="submit" className="w-full cursor-poin">Build Your Companion</Button>
+                <Button type="submit" disabled={loading}>
+  {loading ? "Creating..." : "Build Your Companion"}
+</Button>
             </form>
         </Form>
     )

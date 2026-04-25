@@ -69,7 +69,7 @@ const CompanionComponent = ({ companionId, subject, topic, name, userName, userI
             vapi.off('speech-start', onSpeechStart);
             vapi.off('speech-end', onSpeechEnd);
         }
-    }, []);
+    }, [companionId]);
 
     const toggleMicrophone = () => {
         const isMuted = vapi.isMuted();
@@ -85,8 +85,8 @@ const CompanionComponent = ({ companionId, subject, topic, name, userName, userI
             clientMessages: ["transcript"],
             serverMessages: [],
         }
-
-        vapi.start(configureAssistant(voice, style), assistantOverrides)
+        //@ts-expect-error - Vapi SDK types are incomplete
+        vapi.start(configureAssistant(voice, style, userName), assistantOverrides)
     }
 
     const handleDisconnect = () => {
